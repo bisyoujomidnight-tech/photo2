@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>バナー生成ツール</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #0a0a0a;
+      color: white;
+      font-family: sans-serif;
+      display: flex;
+    }
+
+    .panel {
+      width: 320px;
+      padding: 20px;
+      background: #111;
+    }
+
+    .panel input, .panel button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+    }
+
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      border: 1px solid #9333ea;
+      border-radius: 12px;
+    }
+
+    button {
+      background: #9333ea;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #7e22ce;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="panel">
+
+  <h2>バナー生成</h2>
+
+  <!-- テンプレ -->
+  <button onclick="setBackground()">紫テンプレ</button>
+
+  <!-- 画像 -->
+  <p>キャスト①</p>
+  <input type="file" onchange="uploadImage(event, 1)">
+
+  <p>キャスト②</p>
+  <input type="file" onchange="uploadImage(event, 2)">
+
+  <!-- テキスト -->
+  <p>タイトル</p>
+  <input id="title" value="今すぐご案内可能" oninput="updateText()">
+
+  <p>サブ</p>
+  <input id="sub" value="本日、空きありのセラピスト" oninput="updateText()">
+
+  <p>フッター</p>
+  <input id="footer" value="すぐのご予約、お待ちしております" oninput="updateText()">
+
+  <button onclick="download()">ダウンロード</button>
+
+</div>
+
+<div class="canvas-area">
+  <canvas id="canvas" width="720" height="960"></canvas>
+</div>
+
+<script>
+
+const canvas = new fabric.Canvas('canvas', {
+  selection: false
+});
+
+// 背景
+function setBackground() {
+  fabric.Image.fromURL('https://via.placeholder.com/720x960/2e1065/ffffff', (img) => {
+    img.scaleToWidth(720);
+    img.scaleToHeight(960);
+    canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+  });
+}
+
+setBackground();
+
+// 画像アップ
+function uploadImage(e, index) {
+  const file = e.target.files[0];
+  const url = URL.createObjectURL(file);
+
+  fabric.Image.fromURL(url, (img) => {
+
+    img.set({
+      left: index === 1 ? 80 : 380,
+      top: 260,
+      scaleX: 0.5,
+      scaleY: 0.5,
+      cornerColor: "#a855f7",
+      cornerStyle: "circle"
+    });
+
+    // 枠内クリップ
+    img.clipPath = new fabric.Rect({
+      width: 260,
+      height: 380,
+      originX: "center",
+      originY: "center"
+    });
+
+    canvas.add(img);
+  });
+}
+
+// テキスト
+let titleText, subText, footerText;
+
+function updateText() {
+
+  if (titleText) canvas.remove(titleText);
+  if (subText) canvas.remove(subText);
+  if (footerText) canvas.remove(footerText);
+
+  titleText = new fabric.Text(document.getElementById("title").value, {
+    left: 360,
+    top: 120,
+    fontSize: 48,
+    fill: "#fff",
+    originX: "center"
+  });
+
+  subText = new fabric.Text(document.getElementById("sub").value, {
+    left: 360,
+    top: 180,
+    fontSize: 28,
+    fill: "#fff",
+    originX: "center"
+  });
+
+  footerText = new fabric.Text(document.getElementById("footer").value, {
+    left: 360,
+    top: 780,
+    fontSize: 24,
+    fill: "#fff",
+    originX: "center"
+  });
+
+  canvas.add(titleText, subText, footerText);
+}
+
+updateText();
+
+// DL
+function download() {
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "banner.png";
+  link.click();
+}
+
+</script>
+
+</body>
+</html>
